@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b63">
+  <meta name="description" content="مرجع دوائي تعليمي عربي وإنجليزي">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <title>Medical Drug Guide</title>
+  <style>
+    :root{--navy:#123b63;--blue:#1769aa;--pale:#eaf3fb;--bg:#f4f7fb;--ink:#172536;--muted:#637387;--line:#dce5ee;--white:#fff;--warn:#fff4df}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    header{background:linear-gradient(135deg,#123b63,#1769aa);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:19px;font-weight:800}.sub{font-size:12px;opacity:.85;margin-top:3px}
+    button,input{font:inherit}.lang{border:1px solid #ffffff66;color:white;background:#ffffff18;border-radius:12px;padding:8px 12px}
+    .hero{margin-top:22px}.hero h1{font-size:24px;margin:0 0 7px}.hero p{font-size:13px;opacity:.9;margin:0}
+    main{max-width:760px;margin:auto;padding:16px 14px 90px}
+    .search{display:flex;align-items:center;gap:9px;background:white;border:1px solid var(--line);border-radius:15px;padding:0 14px;margin-top:-2px;box-shadow:0 5px 18px #163c5b0b}
+    .search input{width:100%;border:0;outline:0;padding:15px 0;background:transparent;color:var(--ink)}
+    .notice{background:var(--warn);border:1px solid #f0d8a8;border-radius:14px;padding:13px 14px;margin:15px 0;font-size:12px;line-height:1.7}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin:22px 2px 12px}.section-head h2{font-size:18px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .cat{background:white;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:right;min-height:94px;cursor:pointer;color:var(--ink)}
+    .cat:active{transform:scale(.99)}.cat .emoji{font-size:22px}.cat strong{display:block;margin-top:7px;font-size:14px}.cat small{color:var(--muted);font-size:11px}
+    .panel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:15px}
+    .panel.show{display:block}.back{border:0;background:var(--pale);color:var(--navy);padding:8px 12px;border-radius:10px}
+    .field{padding:11px 0;border-bottom:1px solid var(--line)}.field:last-child{border:0}.field b{display:block;font-size:13px}.field span{font-size:12px;color:var(--muted)}
+    .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+    nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 12px}nav button.active{color:var(--blue);font-weight:800}
+    .foot{text-align:center;color:var(--muted);font-size:10px;margin-top:22px}
+    [dir=ltr] .cat,[dir=ltr] .field{text-align:left}
+    @media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-inline:calc((100% - 720px)/2 + 18px)}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><div class="brand">Medical Drug Guide</div><div class="sub" id="tagline">مرجع الأدوية الطبي</div></div>
+    <button class="lang" id="langBtn" type="button">English</button>
+  </div>
+  <div class="hero"><h1 id="welcome">دليلك الدوائي في مكان واحد</h1><p id="intro">مرجع تعليمي ثنائي اللغة — مصمم للعمل دون إنترنت بعد التثبيت.</p></div>
+</header>
+<main>
+  <label class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن تخصص أو دواء..." autocomplete="off"></label>
+  <div class="notice" id="safety"><b>تنبيه سلامة:</b> هذه نسخة تجريبية للواجهة فقط. لا تحتوي على جرعات علاجية معتمدة ولا تُستخدم لاتخاذ قرارات علاجية. يجب مراجعة كل معلومة دوائية من مصدر رسمي وبواسطة مختص قبل نشرها.</div>
+  <div class="section-head"><h2 id="categoriesTitle">التخصصات الطبية</h2><span id="count">10 تخصصات</span></div>
+  <div class="grid" id="categories"></div>
+  <section class="panel" id="detail">
+    <button class="back" id="back">→ رجوع</button>
+    <h2 id="detailTitle"></h2>
+    <p id="detailSubtitle" style="color:var(--muted);font-size:12px"></p>
+    <div id="detailFields"></div>
+  </section>
+  <div class="foot" id="foot">الإصدار التجريبي 0.2 • المحتوى العلمي قيد الإعداد والمراجعة</div>
+</main>
+<nav>
+  <button class="active" id="homeTab">⌂<br><span>الرئيسية</span></button>
+  <button id="searchTab">⌕<br><span>البحث</span></button>
+  <button id="aboutTab">ⓘ<br><span>عن التطبيق</span></button>
+</nav>
+<script>
+const categories = [
+ {en:"Respiratory",ar:"الجهاز التنفسي",icon:"🫁"},
+ {en:"Cardiovascular",ar:"القلب والأوعية الدموية",icon:"🫀"},
+ {en:"Antibiotics",ar:"المضادات الحيوية",icon:"🧫"},
+ {en:"Emergency",ar:"الطوارئ",icon:"🚑"},
+ {en:"Gastrointestinal",ar:"الجهاز الهضمي",icon:"🩺"},
+ {en:"Neurology",ar:"الجهاز العصبي",icon:"🧠"},
+ {en:"Pediatrics",ar:"طب الأطفال",icon:"🧸"},
+ {en:"Neonatal",ar:"حديثو الولادة",icon:"👶"},
+ {en:"Anesthesia",ar:"التخدير",icon:"💉"},
+ {en:"ICU",ar:"العناية المركزة",icon:"🏥"}
+];
+let english=false;
+const $=id=>document.getElementById(id);
+function renderCategories(filter=""){
+ const root=$("categories");root.innerHTML="";
+ const matches=categories.filter(c=>(c.ar+" "+c.en).toLowerCase().includes(filter.toLowerCase()));
+ $("count").textContent=english?`${matches.length} categories`:`${matches.length} تخصصات`;
+ matches.forEach(c=>{
+  const b=document.createElement("button");b.className="cat";
+  b.innerHTML=`<span class="emoji">${c.icon}</span><strong>${english?c.en:c.ar}</strong><small>${english?"Drug records are being reviewed":"قاعدة الأدوية قيد المراجعة"}</small>`;
+  b.onclick=()=>openCategory(c);root.appendChild(b);
+ });
+ if(!matches.length)root.innerHTML=`<div class="empty">${english?"No matching categories":"لا توجد نتائج مطابقة"}</div>`;
+}
+function openCategory(c){
+ $("detail").classList.add("show");$("detailTitle").textContent=english?c.en:c.ar;
+ $("detailSubtitle").textContent=english?"Drug directory • content pending clinical verification":"دليل الأدوية • المحتوى بانتظار التحقق العلمي";
+ const rows=english?[
+  ["Generic name","To be added from a verified source"],
+  ["Brand names","Country-specific; verify local product information"],
+  ["Indications","Pending expert review"],
+  ["Dosage and frequency","Not published until source, population and maximum dose are verified"],
+  ["Adverse effects / Contraindications","Pending expert review"],
+  ["Interactions / Monitoring","Pending expert review"],
+  ["References","Official prescribing information and approved clinical references"]
+ ]:[
+  ["الاسم العلمي","سيُضاف من مصدر موثوق"],
+  ["الأسماء التجارية","تختلف حسب البلد ويجب التحقق من المنتج المحلي"],
+  ["دواعي الاستعمال","بانتظار المراجعة المختصة"],
+  ["الجرعة وعدد المرات","لن تُنشر قبل التحقق من المصدر والفئة والحد الأقصى"],
+  ["الآثار الجانبية / موانع الاستعمال","بانتظار المراجعة المختصة"],
+  ["التداخلات / المتابعة","بانتظار المراجعة المختصة"],
+  ["المراجع","النشرة الرسمية والمراجع السريرية المعتمدة"]
+ ];
+ $("detailFields").innerHTML=rows.map(r=>`<div class="field"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("");
+ $("detail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setLanguage(){
+ document.documentElement.lang=english?"en":"ar";document.documentElement.dir=english?"ltr":"rtl";
+ $("langBtn").textContent=english?"العربية":"English";
+ $("tagline").textContent=english?"Medical reference":"مرجع الأدوية الطبي";
+ $("welcome").textContent=english?"Your medicine reference in one place":"دليلك الدوائي في مكان واحد";
+ $("intro").textContent=english?"A bilingual educational reference, designed for offline use after installation.":"مرجع تعليمي ثنائي اللغة — مصمم للعمل دون إنترنت بعد التثبيت.";
+ $("search").placeholder=english?"Search a specialty or medicine...":"ابحث عن تخصص أو دواء...";
+ $("safety").innerHTML=english?"<b>Safety notice:</b> This is an interface prototype only. It contains no approved treatment doses and must not be used for clinical decisions. Every medicine entry must be checked against official sources and reviewed by a qualified professional.":"<b>تنبيه سلامة:</b> هذه نسخة تجريبية للواجهة فقط. لا تحتوي على جرعات علاجية معتمدة ولا تُستخدم لاتخاذ قرارات علاجية. يجب مراجعة كل معلومة دوائية من مصدر رسمي وبواسطة مختص قبل نشرها.";
+ $("categoriesTitle").textContent=english?"Medical specialties":"التخصصات الطبية";
+ $("back").textContent=english?"Back":"رجوع";
+ $("homeTab").innerHTML=english?"⌂<br>Home":"⌂<br>الرئيسية";
+ $("searchTab").innerHTML=english?"⌕<br>Search":"⌕<br>البحث";
+ $("aboutTab").innerHTML=english?"ⓘ<br>About":"ⓘ<br>عن التطبيق";
+ $("foot").textContent=english?"Prototype 0.2 • clinical content under development and review":"الإصدار التجريبي 0.2 • المحتوى العلمي قيد الإعداد والمراجعة";
+ renderCategories($("search").value);
+}
+$("langBtn").onclick=()=>{english=!english;setLanguage()};
+$("search").addEventListener("input",e=>renderCategories(e.target.value));
+$("back").onclick=()=>$("detail").classList.remove("show");
+$("searchTab").onclick=()=>{$("search").focus();window.scrollTo({top:0,behavior:"smooth"})};
+$("homeTab").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+$("aboutTab").onclick=()=>{alert(english?"Medical Drug Guide prototype. Educational use only.":"نسخة أولية من دليل الأدوية الطبي. للاستخدام التعليمي فقط.")};
+renderCategories();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body></html>
